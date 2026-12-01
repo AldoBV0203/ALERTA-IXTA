@@ -2,6 +2,46 @@
 <html lang="es">
 
 <style>
+    .aviso-dispositivo .boton {
+        background: #691C32;
+        color: white;
+    }
+
+    .aviso-dispositivo .boton:hover {
+        background: #9F2241;
+    }
+
+    .aviso-dispositivo {
+        width: min(360px, calc(100% - 32px));
+        padding: 22px;
+        border: 1px solid #691C32;
+        border-radius: 14px;
+        background: #fff7f9;
+        color: #171717;
+        box-sizing: border-box;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+    }
+
+    .aviso-dispositivo::backdrop {
+        background: rgba(0, 0, 0, 0.5);
+    }
+
+    .aviso-dispositivo h2 {
+        margin: 0 0 12px;
+        color: #691C32;
+        font-size: 20px;
+    }
+
+    .aviso-dispositivo p {
+        margin: 0 0 14px;
+        line-height: 1.45;
+    }
+
+    .aviso-dispositivo button {
+        width: 100%;
+        margin-top: 8px;
+    }
+
     .app .boton.boton-login {
         display: block;
         width: 270px;
@@ -37,6 +77,21 @@
 
 <body>
 
+    <dialog id="avisoDispositivo" class="aviso-dispositivo" aria-labelledby="tituloAvisoDispositivo">
+        <h2 id="tituloAvisoDispositivo">Confirma este dispositivo</h2>
+
+        <p>Detectamos un intento de entrar a tu cuenta desde un dispositivo nuevo.</p>
+
+        <p>Te enviamos un correo. Ábrelo y presiona «Sí, soy yo» para autorizar el acceso.</p>
+
+        <button
+            type="button"
+            class="boton"
+            onclick="document.getElementById('avisoDispositivo').close()">
+            Entendido
+        </button>
+    </dialog>
+
     <div class="contenedor contenedor-app-movil">
 
         <div class="app app-movil">
@@ -71,6 +126,12 @@
                 @if (session('success'))
                 <p role="status" style="color: #235B4E;">
                     {{ session('success') }}
+                </p>
+                @endif
+
+                @if (session('error'))
+                <p role="alert" style="color: #9F2241;">
+                    {{ session('error') }}
                 </p>
                 @endif
 
@@ -143,6 +204,25 @@
 
 
     <script>
+        function obtenerIdDispositivo() {
+            const clave = 'alerta_ixta_id_dispositivo';
+            let id = localStorage.getItem(clave);
+
+            if (!id || !/^[a-f0-9]{64}$/.test(id)) {
+                const bytes = new Uint8Array(32);
+                crypto.getRandomValues(bytes);
+
+                id = Array.from(
+                    bytes,
+                    byte => byte.toString(16).padStart(2, '0')
+                ).join('');
+
+                localStorage.setItem(clave, id);
+            }
+
+            return id;
+        }
+
         async function iniciarSesion() {
 
             const curpInput =
@@ -200,7 +280,8 @@
 
                         body: JSON.stringify({
                             curp: curp,
-                            password: password
+                            password: password,
+                            id_dispositivo: obtenerIdDispositivo()
                         })
                     }
                 );
@@ -208,6 +289,16 @@
 
                 const datos =
                     await respuesta.json();
+
+                if (respuesta.status === 202 &&
+                    datos.requiere_confirmacion_dispositivo === true) {
+                    mensaje.style.color = '#235B4E';
+                    mensaje.textContent =
+                        'Te enviamos un correo para autorizar este dispositivo.';
+
+                    document.getElementById('avisoDispositivo').showModal();
+                    return;
+                }
 
 
                 if (!respuesta.ok) {

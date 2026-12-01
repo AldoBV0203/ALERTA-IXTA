@@ -1572,12 +1572,32 @@
                     idUsuarioNotificacionesSos
                 ) === '1';
 
-                if (Notification.permission === 'granted' &&
-                    estado.registrada && confirmada) {
-                    estadoPermisoNotificacionesSos(
-                        'Notificaciones activadas en este navegador.'
-                    );
-                    return;
+                if (Notification.permission === 'granted' && confirmada) {
+                    if (estado.registrada) {
+                        estadoPermisoNotificacionesSos(
+                            'Notificaciones activadas en este navegador.'
+                        );
+                        return;
+                    }
+
+                    try {
+                        await registrarSuscripcionNotificacionesSos();
+                        return;
+                    } catch (error) {
+                        console.error('No se pudieron reactivar las notificaciones:', error);
+                        estadoPermisoNotificacionesSos(
+                            'No se pudieron reactivar. Pulsa Activar notificaciones.'
+                        );
+
+                        if (sessionStorage.getItem(
+                                CLAVE_OMITIR_NOTIFICACIONES_SOS + '_' +
+                                idUsuarioNotificacionesSos
+                            ) !== '1') {
+                            document.getElementById('invitacionNotificacionesSos')
+                                .showModal();
+                        }
+                        return;
+                    }
                 }
 
                 // Una suscripción antigua creada automáticamente espera la

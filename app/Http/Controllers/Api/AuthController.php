@@ -10,6 +10,9 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\RateLimiter;
+use App\Models\DispositivoUsuario;
+use App\Notifications\ConfirmarDispositivo;
+use Illuminate\Support\Facades\URL;
 
 class AuthController extends Controller
 {
@@ -154,6 +157,12 @@ class AuthController extends Controller
                 'required',
                 'string',
             ],
+
+            'id_dispositivo' => [
+                'required',
+                'string',
+                'regex:/^[a-f0-9]{64}$/',
+            ],
         ]);
 
         // normalizamos la curp
@@ -203,6 +212,119 @@ class AuthController extends Controller
                 'message' => 'Confirma tu correo electrónico antes de iniciar sesión.',
                 'codigo' => 'CORREO_SIN_VERIFICAR',
             ], 403);
+        }
+
+        $hashDispositivo = hash('sha256', $datos['id_dispositivo']);
+
+        $resultadoDispositivo = DB::transaction(function () use (
+            $usuario,
+            $hashDispositivo
+        ) {
+            $usuario = User::whereKey($usuario->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $activo = DispositivoUsuario::where('id_usuario', $usuario->id)
+                ->where('estado', 'ACTIVO')
+                ->first();
+
+            if (
+                $activo &&
+                hash_equals($activo->identificador_hash, $hashDispositivo)
+            ) {
+                return ['tipo' => 'AUTORIZADO'];
+            }
+
+            // Primera instalación de una cuenta sin sesiones anteriores.
+            if (!$activo && !$usuario->tokens()->exists()) {
+                DispositivoUsuario::updateOrCreate(
+                    [
+                        'id_usuario' => $usuario->id,
+                        'identificador_hash' => $hashDispositivo,
+                    ],
+                    [
+                        'estado' => 'ACTIVO',
+                        'enlace_hash' => null,
+                        'enlace_expira_at' => null,
+                        'confirmado_at' => now(),
+                    ]
+                );
+
+                return ['tipo' => 'AUTORIZADO'];
+            }
+
+            $limite = 'nuevo-dispositivo:' . $usuario->id;
+
+            if (RateLimiter::tooManyAttempts($limite, 3)) {
+                return ['tipo' => 'LIMITE'];
+            }
+
+            $clave = bin2hex(random_bytes(32));
+            $vence = now()->addMinutes(15);
+
+            $pendiente = DispositivoUsuario::updateOrCreate(
+                [
+                    'id_usuario' => $usuario->id,
+                    'identificador_hash' => $hashDispositivo,
+                ],
+                [
+                    'estado' => 'PENDIENTE',
+                    'enlace_hash' => hash('sha256', $clave),
+                    'enlace_expira_at' => $vence,
+                    'confirmado_at' => null,
+                ]
+            );
+
+            RateLimiter::hit($limite, 600);
+
+            return [
+                'tipo' => 'PENDIENTE',
+                'id' => $pendiente->id,
+                'clave' => $clave,
+                'vence' => $vence,
+            ];
+        });
+
+        if ($resultadoDispositivo['tipo'] === 'LIMITE') {
+            return response()->json([
+                'message' => 'Espera unos minutos antes de solicitar otro correo.',
+            ], 429);
+        }
+
+        if ($resultadoDispositivo['tipo'] === 'PENDIENTE') {
+            $parametros = [
+                'id' => $resultadoDispositivo['id'],
+                'clave' => $resultadoDispositivo['clave'],
+            ];
+
+            $urlConfirmar = URL::temporarySignedRoute(
+                'dispositivos.confirmar',
+                $resultadoDispositivo['vence'],
+                $parametros
+            );
+
+            $urlRechazar = URL::temporarySignedRoute(
+                'dispositivos.rechazar',
+                $resultadoDispositivo['vence'],
+                $parametros
+            );
+
+            try {
+                $usuario->notify(
+                    new ConfirmarDispositivo($urlConfirmar, $urlRechazar)
+                );
+            } catch (\Throwable $error) {
+                report($error);
+
+                return response()->json([
+                    'message' => 'No pudimos enviar el correo. Intenta más tarde.',
+                ], 503);
+            }
+
+            return response()->json([
+                'message' => 'Te enviamos un correo para confirmar este dispositivo.',
+                'requiere_confirmacion_dispositivo' => true,
+            ], 202);
         }
 
         //se crea token para la aplicación           

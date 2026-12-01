@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\RegistroController;
+use App\Http\Controllers\Api\DispositivoController;
 use Illuminate\Support\Facades\Route;
 
 //inicio de sesio
@@ -33,6 +34,20 @@ Route::view(
     'monitoreo.index'
 )->name('monitoreo');
 
+
+Route::get('/dispositivos/{id}/confirmar', [
+    DispositivoController::class,
+    'confirmar',
+])->whereNumber('id')
+    ->middleware(['signed', 'throttle:5,1'])
+    ->name('dispositivos.confirmar');
+
+Route::get('/dispositivos/{id}/rechazar', [
+    DispositivoController::class,
+    'rechazar',
+])->whereNumber('id')
+    ->middleware(['signed', 'throttle:5,1'])
+    ->name('dispositivos.rechazar');
 
 //ruta ciudadana para verificar el correo
 Route::get('/verificar-correo/{id}/{hash}', function (int $id, string $hash) {
