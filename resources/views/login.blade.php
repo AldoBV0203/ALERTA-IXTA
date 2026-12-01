@@ -317,7 +317,8 @@
 
 
                 // Guardar token de autenticación.
-                sessionStorage.setItem(
+                sessionStorage.removeItem('alerta_ixta_token');
+                localStorage.setItem(
                     'alerta_ixta_token',
                     datos.token
                 );
@@ -396,6 +397,39 @@
             }
         }
 
+        document.addEventListener('DOMContentLoaded', async function() {
+            // Si el servidor mostró un resultado del correo, dejarlo visible.
+            if (document.querySelector(
+                    '.app-contenido > p[role="status"], .app-contenido > p[role="alert"]'
+                )) {
+                return;
+            }
+
+            const tokenGuardado = localStorage.getItem('alerta_ixta_token');
+
+            if (!tokenGuardado) return;
+
+            try {
+                const respuesta = await fetch('/api/usuario', {
+                    headers: {
+                        'Authorization': 'Bearer ' + tokenGuardado,
+                        'Accept': 'application/json'
+                    },
+                    cache: 'no-store'
+                });
+
+                if (respuesta.status === 401) {
+                    localStorage.removeItem('alerta_ixta_token');
+                    return;
+                }
+
+                if (respuesta.ok) {
+                    window.location.replace('/inicio?seccion=sos');
+                }
+            } catch (error) {
+                console.warn('No se pudo comprobar la sesión.');
+            }
+        });
 
         // Permitir iniciar sesión presionando Enter.
         document.addEventListener(

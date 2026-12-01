@@ -1404,9 +1404,8 @@
         const API = '/api';
 
         const token =
-            sessionStorage.getItem(
-                'alerta_ixta_token'
-            );
+            localStorage.getItem('alerta_ixta_token') ??
+            sessionStorage.getItem('alerta_ixta_token');
 
         const CLAVE_OMITIR_NOTIFICACIONES_SOS =
             'alerta_ixta_omitir_notificaciones_sos';
@@ -1711,6 +1710,10 @@
 
                 iniciarMapa();
                 obtenerUbicacion();
+
+                if (new URLSearchParams(window.location.search).get('seccion') === 'sos') {
+                    navegarCiudadano('sos');
+                }
 
                 await cargarUsuario();
 
@@ -2757,6 +2760,7 @@
 
                 if (respuesta.status === 401) {
                     sessionStorage.removeItem('alerta_ixta_token');
+                    localStorage.removeItem('alerta_ixta_token');
                     window.location.href = '/';
                     return;
                 }
@@ -2864,6 +2868,7 @@
 
                 if (respuesta.status === 401) {
                     sessionStorage.removeItem('alerta_ixta_token');
+                    localStorage.removeItem('alerta_ixta_token');
                     window.location.href = '/';
                     return;
                 }
@@ -4526,7 +4531,7 @@
             sessionStorage.removeItem(
                 'alerta_ixta_token'
             );
-
+            localStorage.removeItem('alerta_ixta_token');
 
             window.location.href = '/';
 
