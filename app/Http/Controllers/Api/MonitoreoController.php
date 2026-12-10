@@ -16,6 +16,73 @@ use Illuminate\Support\Facades\Storage;
 
 class MonitoreoController extends Controller
 {
+
+    public function auditorias(Request $request)
+    {
+        $personal = $request->user();
+
+        if (
+            !($personal instanceof Operador) ||
+            !$personal->activo ||
+            !in_array(
+                $personal->rol,
+                ['OPERADOR', 'SUPERVISOR', 'ADMINISTRADOR'],
+                true
+            )
+        ) {
+            return response()->json([
+                'message' => 'No tienes permiso para consultar la auditoría.',
+            ], 403);
+        }
+
+        $datos = $request->validate([
+            'accion' => ['nullable', 'string', 'max:80'],
+            'desde' => ['nullable', 'date_format:Y-m-d'],
+            'hasta' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:desde'],
+            'page' => ['nullable', 'integer', 'min:1'],
+        ]);
+
+        $consulta = Auditoria::query();
+
+        if (!empty($datos['accion'])) {
+            $consulta->where(
+                'accion',
+                'like',
+                '%' . trim($datos['accion']) . '%'
+            );
+        }
+
+        if (!empty($datos['desde'])) {
+            $consulta->whereDate('fecha_hora', '>=', $datos['desde']);
+        }
+
+        if (!empty($datos['hasta'])) {
+            $consulta->whereDate('fecha_hora', '<=', $datos['hasta']);
+        }
+
+        $pagina = $consulta->orderByDesc('id')->paginate(20);
+
+        $usuarios = $pagina->getCollection()
+            ->pluck('usuario_sistema')
+            ->filter()
+            ->unique()
+            ->values()
+            ->all();
+
+        $nombres = Operador::whereIn('usuario', $usuarios)
+            ->pluck('nombre', 'usuario');
+
+        $pagina->getCollection()->each(function (Auditoria $registro) use ($nombres) {
+            $registro->nombre_personal = $nombres->get($registro->usuario_sistema);
+        });
+
+        return response()->json(
+            $pagina,
+            200,
+            ['Cache-Control' => 'private, no-store']
+        );
+    }
+
     //Mostrar las alertas recibidas al personal autorizado.
 
     public function alertas(Request $request)

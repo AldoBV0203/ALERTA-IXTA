@@ -1013,6 +1013,232 @@
         .policia-desactualizado {
             background: #757575;
         }
+
+        /* Filtros y acciones del historial */
+        #panelHistorialMonitoreo form {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            gap: 12px;
+            padding: 18px;
+            background: #faf8f9;
+            border-bottom: 1px solid var(--gris-borde);
+        }
+
+        #panelHistorialMonitoreo form label {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            color: var(--gris-texto);
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        #panelHistorialMonitoreo input,
+        #panelHistorialMonitoreo select {
+            height: 40px;
+            min-width: 150px;
+            padding: 8px 10px;
+            border: 1px solid #cbd1d6;
+            border-radius: 8px;
+            background: white;
+            color: var(--texto);
+            font: inherit;
+        }
+
+        #panelHistorialMonitoreo #filtroHistorialFolio {
+            width: 220px;
+        }
+
+        #panelHistorialMonitoreo button {
+            min-height: 40px;
+            padding: 8px 16px;
+            border: 0;
+            border-radius: 8px;
+            background: var(--vino);
+            color: white;
+            font: inherit;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        #panelHistorialMonitoreo button:hover {
+            background: var(--vino-claro);
+        }
+
+        #panelHistorialMonitoreo input:focus-visible,
+        #panelHistorialMonitoreo select:focus-visible,
+        #panelHistorialMonitoreo button:focus-visible {
+            outline: 2px solid var(--dorado);
+            outline-offset: 2px;
+        }
+
+        #panelHistorialMonitoreo .tabla-contenedor {
+            overflow-x: auto;
+        }
+
+        @media (max-width: 650px) {
+
+            #panelHistorialMonitoreo form label,
+            #panelHistorialMonitoreo form input,
+            #panelHistorialMonitoreo form select,
+            #panelHistorialMonitoreo form button {
+                width: 100%;
+            }
+        }
+
+        /* Controles del reporte */
+        #panelReportesMonitoreo form {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            gap: 12px;
+            padding: 18px;
+            background: #faf8f9;
+            border-bottom: 1px solid var(--gris-borde);
+        }
+
+        #panelReportesMonitoreo form label {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            color: var(--gris-texto);
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        #panelReportesMonitoreo form input {
+            height: 40px;
+            min-width: 160px;
+            padding: 8px 10px;
+            border: 1px solid #cbd1d6;
+            border-radius: 8px;
+            background: white;
+            color: var(--texto);
+            font: inherit;
+        }
+
+        #panelReportesMonitoreo form button {
+            min-height: 40px;
+            padding: 8px 16px;
+            border: 0;
+            border-radius: 8px;
+            background: var(--vino);
+            color: white;
+            font: inherit;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        #panelReportesMonitoreo form button:hover:not(:disabled) {
+            background: var(--vino-claro);
+        }
+
+        #panelReportesMonitoreo form button:disabled {
+            opacity: .5;
+            cursor: default;
+        }
+
+        #periodoReporteMonitoreo {
+            margin: 14px 18px;
+            color: var(--verde);
+            font-size: 14px;
+        }
+
+        #panelReportesMonitoreo .indicadores {
+            margin-top: 20px;
+        }
+
+        @media (max-width: 650px) {
+
+            #panelReportesMonitoreo form label,
+            #panelReportesMonitoreo form input,
+            #panelReportesMonitoreo form button {
+                width: 100%;
+            }
+        }
+
+        /* Filtros y paginación de auditoría */
+        #panelAuditoriaMonitoreo form {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            gap: 12px;
+            padding: 18px;
+            background: #faf8f9;
+            border-bottom: 1px solid var(--gris-borde);
+        }
+
+        #panelAuditoriaMonitoreo form label {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            color: var(--gris-texto);
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        #panelAuditoriaMonitoreo form input {
+            height: 40px;
+            min-width: 160px;
+            padding: 8px 10px;
+            border: 1px solid #cbd1d6;
+            border-radius: 8px;
+            background: white;
+            color: var(--texto);
+            font: inherit;
+        }
+
+        #panelAuditoriaMonitoreo button {
+            min-height: 40px;
+            padding: 8px 16px;
+            border: 0;
+            border-radius: 8px;
+            background: var(--vino);
+            color: white;
+            font: inherit;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        #panelAuditoriaMonitoreo button:hover:not(:disabled) {
+            background: var(--vino-claro);
+        }
+
+        #panelAuditoriaMonitoreo button:disabled {
+            opacity: .5;
+            cursor: default;
+        }
+
+        #panelAuditoriaMonitoreo .tabla-contenedor {
+            overflow-x: auto;
+        }
+
+        #mensajeAuditoria {
+            margin: 12px 18px;
+            color: var(--gris-texto);
+        }
+
+        #mensajeAuditoria:empty {
+            display: none;
+        }
+
+        #paginacionAuditoria {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 12px;
+            padding: 14px 18px;
+        }
+
+        @media (max-width: 650px) {
+
+            #panelAuditoriaMonitoreo form label,
+            #panelAuditoriaMonitoreo form input,
+            #panelAuditoriaMonitoreo form button {
+                width: 100%;
+            }
+        }
     </style>
 </head>
 
@@ -1154,9 +1380,13 @@
             </button>
 
 
-            <div class="menu-opcion">
+            <button
+                type="button"
+                id="menuAlertas"
+                class="menu-opcion"
+                onclick="mostrarSeccionMonitoreo('alertas')">
                 Alertas
-            </div>
+            </button>
 
 
             <button
@@ -1173,34 +1403,31 @@
             </div>
 
 
-            <div
-                class="
-                menu-opcion
-                menu-opcion-futura">
-
+            <button
+                type="button"
+                id="menuHistorial"
+                class="menu-opcion"
+                onclick="mostrarSeccionMonitoreo('historial')">
                 Historial
+            </button>
 
-            </div>
 
-
-            <div
-                class="
-                menu-opcion
-                menu-opcion-futura">
-
+            <button
+                type="button"
+                id="menuReportes"
+                class="menu-opcion"
+                onclick="mostrarSeccionMonitoreo('reportes')">
                 Reportes
+            </button>
 
-            </div>
 
-
-            <div
-                class="
-                menu-opcion
-                menu-opcion-futura">
-
+            <button
+                type="button"
+                id="menuAuditoria"
+                class="menu-opcion"
+                onclick="mostrarSeccionMonitoreo('auditoria')">
                 Auditoría
-
-            </div>
+            </button>
 
         </aside>
 
@@ -1249,7 +1476,7 @@
         <!-- CONTENIDO -->
 
         <main class="contenido">
-            <div id="panelGeneralMonitoreo">                
+            <div id="panelGeneralMonitoreo">
 
                 <!-- INDICADORES -->
 
@@ -1565,6 +1792,196 @@
                 </section>
 
             </div>
+
+            <section id="panelAlertasMonitoreo" hidden>
+                <h2>Alertas en operación</h2>
+                <p>Consulta las alertas vigentes y abre su detalle para atenderlas.</p>
+
+                <div class="panel">
+                    <div class="panel-encabezado">
+                        <h3>Alertas vigentes</h3>
+                        <span id="contadorSeccionAlertas">0 alertas</span>
+                    </div>
+
+                    <div class="tabla-contenedor">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Folio</th>
+                                    <th>Fecha</th>
+                                    <th>Tipo</th>
+                                    <th>Estado</th>
+                                    <th>Prioridad</th>
+                                    <th>Detalle</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaSeccionAlertas">
+                                <tr>
+                                    <td colspan="6">Cargando alertas...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section id="panelHistorialMonitoreo" hidden>
+                <h2>Historial de alertas</h2>
+                <p>Consulta las alertas cerradas y canceladas.</p>
+
+                <div class="panel">
+                    <div class="panel-encabezado">
+                        <h3>Alertas finalizadas</h3>
+                        <span id="contadorHistorial">0 alertas</span>
+                    </div>
+
+                    <form onsubmit="event.preventDefault(); filtrarHistorialMonitoreo();">
+                        <label>Folio
+                            <input id="filtroHistorialFolio" type="search">
+                        </label>
+                        <label>Estado
+                            <select id="filtroHistorialEstado">
+                                <option value="">Todos</option>
+                                <option value="CERRADA">Cerrada</option>
+                                <option value="CANCELADA">Cancelada</option>
+                            </select>
+                        </label>
+                        <label>Desde
+                            <input id="filtroHistorialDesde" type="date">
+                        </label>
+                        <label>Hasta
+                            <input id="filtroHistorialHasta" type="date">
+                        </label>
+                        <button type="submit">Buscar</button>
+                    </form>
+
+                    <div class="tabla-contenedor">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Folio</th>
+                                    <th>Fecha</th>
+                                    <th>Tipo</th>
+                                    <th>Estado</th>
+                                    <th>Prioridad</th>
+                                    <th>Detalle</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaHistorialMonitoreo">
+                                <tr>
+                                    <td colspan="6">Cargando historial...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section id="panelReportesMonitoreo" hidden>
+                <h2>Reportes de alertas</h2>
+                <p>Resumen de las alertas registradas en el periodo seleccionado.</p>
+
+                <div class="panel">
+                    <div class="panel-encabezado">
+                        <h3>Seleccionar periodo</h3>
+                    </div>
+
+                    <form onsubmit="event.preventDefault(); generarReporteMonitoreo();">
+                        <label>Desde
+                            <input id="reporteDesde" type="date">
+                        </label>
+                        <label>Hasta
+                            <input id="reporteHasta" type="date">
+                        </label>
+                        <button type="submit">Generar reporte</button>
+                        <button type="button" id="descargarReporteMonitoreo"
+                            onclick="exportarReporteMonitoreo()" disabled>
+                            Descargar CSV
+                        </button>
+                    </form>
+
+                    <p id="periodoReporteMonitoreo" role="status"></p>
+                </div>
+
+                <div id="resumenReporteMonitoreo" class="indicadores"></div>
+
+                <div class="panel">
+                    <div class="panel-encabezado">
+                        <h3>Alertas por tipo</h3>
+                    </div>
+                    <div class="tabla-contenedor">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Tipo de alerta</th>
+                                    <th>Cantidad</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaTiposReporteMonitoreo"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section id="panelAuditoriaMonitoreo" hidden>
+                <h2>Auditoría</h2>
+                <p>Acciones registradas por el personal autorizado.</p>
+
+                <div class="panel">
+                    <div class="panel-encabezado">
+                        <h3>Registro de acciones</h3>
+                        <span id="contadorAuditoria">Sin consultar</span>
+                    </div>
+
+                    <form onsubmit="event.preventDefault(); cargarAuditoriaMonitoreo(1);">
+                        <label>Acción
+                            <input
+                                id="filtroAuditoriaAccion"
+                                type="search"
+                                oninput="if (!this.value.trim()) cargarAuditoriaMonitoreo(1)">
+                        </label>
+                        <label>Desde
+                            <input id="filtroAuditoriaDesde" type="date">
+                        </label>
+                        <label>Hasta
+                            <input id="filtroAuditoriaHasta" type="date">
+                        </label>
+                        <button type="submit">Buscar</button>
+                    </form>
+
+                    <p id="mensajeAuditoria" role="status"></p>
+
+                    <div class="tabla-contenedor">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Fecha</th>
+                                    <th>Usuario</th>
+                                    <th>Acción</th>
+                                    <th>Entidad</th>
+                                    <th>ID</th>
+                                    <th>IP</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaAuditoriaMonitoreo">
+                                <tr>
+                                    <td colspan="6">Cargando auditoría...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div id="paginacionAuditoria">
+                        <button type="button" id="auditoriaAnterior"
+                            onclick="cargarAuditoriaMonitoreo(paginaAuditoriaMonitoreo - 1)"
+                            disabled>Anterior</button>
+                        <span id="paginaAuditoriaTexto"></span>
+                        <button type="button" id="auditoriaSiguiente"
+                            onclick="cargarAuditoriaMonitoreo(paginaAuditoriaMonitoreo + 1)"
+                            disabled>Siguiente</button>
+                    </div>
+                </div>
+            </section>
 
             @include('monitoreo.ciudadanos')
             @include('monitoreo.policias')
@@ -2266,6 +2683,10 @@
 
                 const alertas =
                     datos.alertas ?? [];
+                mostrarAlertasEnSeccion(alertas);
+                alertasHistorialMonitoreo = alertas;
+                filtrarHistorialMonitoreo();
+                alertasReporteMonitoreo = alertas;
 
 
                 actualizarIndicadores(
@@ -2305,6 +2726,346 @@
         | INDICADORES
         |--------------------------------------------------------------------------
         */
+
+        function mostrarAlertasEnSeccion(alertas) {
+            const vigentes = alertas.filter(alerta => ['NUEVA', 'EN_CAMINO', 'EN_SITIO', 'PENDIENTE_CONFIRMACION']
+                .includes(alerta.estado)
+            );
+
+            const tabla = document.getElementById('tablaSeccionAlertas');
+            tabla.replaceChildren();
+
+            document.getElementById('contadorSeccionAlertas').textContent =
+                `${vigentes.length} alerta${vigentes.length === 1 ? '' : 's'}`;
+
+            if (vigentes.length === 0) {
+                const fila = tabla.insertRow();
+                const celda = fila.insertCell();
+                celda.colSpan = 6;
+                celda.textContent = 'No hay alertas vigentes.';
+                return;
+            }
+
+            vigentes.forEach(alerta => {
+                const fila = tabla.insertRow();
+
+                [
+                    alerta.folio,
+                    alerta.fecha_hora ?
+                    new Date(alerta.fecha_hora).toLocaleString('es-MX') :
+                    '—',
+                    alerta.tipo,
+                    alerta.estado,
+                    alerta.prioridad
+                ].forEach(valor => {
+                    const celda = fila.insertCell();
+                    celda.textContent = valor ?? '—';
+                });
+
+                const boton = document.createElement('button');
+                boton.type = 'button';
+                boton.textContent = 'Ver detalle';
+                boton.onclick = () => {
+                    mostrarSeccionMonitoreo('general');
+                    cargarDetalle(alerta.id_alerta);
+                };
+
+                fila.insertCell().appendChild(boton);
+            });
+        }
+
+        let alertasHistorialMonitoreo = [];
+
+        function filtrarHistorialMonitoreo() {
+            const folio = document.getElementById('filtroHistorialFolio')
+                .value.trim().toLowerCase();
+            const estado = document.getElementById('filtroHistorialEstado').value;
+            const desde = document.getElementById('filtroHistorialDesde').value;
+            const hasta = document.getElementById('filtroHistorialHasta').value;
+
+            const filtradas = alertasHistorialMonitoreo.filter(alerta => {
+                if (!['CERRADA', 'CANCELADA'].includes(alerta.estado)) return false;
+
+                const fecha = alerta.fecha_hora ?
+                    new Date(alerta.fecha_hora) :
+                    null;
+
+                const dia = fecha && !Number.isNaN(fecha.getTime()) ? [
+                        fecha.getFullYear(),
+                        String(fecha.getMonth() + 1).padStart(2, '0'),
+                        String(fecha.getDate()).padStart(2, '0')
+                    ].join('-') :
+                    '';
+
+                return String(alerta.folio ?? '').toLowerCase().includes(folio) &&
+                    (!estado || alerta.estado === estado) &&
+                    (!desde || dia >= desde) &&
+                    (!hasta || dia <= hasta);
+            });
+
+            const tabla = document.getElementById('tablaHistorialMonitoreo');
+            tabla.replaceChildren();
+
+            document.getElementById('contadorHistorial').textContent =
+                `${filtradas.length} alerta${filtradas.length === 1 ? '' : 's'}`;
+
+            if (filtradas.length === 0) {
+                const fila = tabla.insertRow();
+                const celda = fila.insertCell();
+                celda.colSpan = 6;
+                celda.textContent = 'No se encontraron alertas finalizadas.';
+                return;
+            }
+
+            filtradas.forEach(alerta => {
+                const fila = tabla.insertRow();
+                const fecha = alerta.fecha_hora ?
+                    new Date(alerta.fecha_hora).toLocaleString('es-MX') :
+                    '—';
+
+                [
+                    alerta.folio, fecha, alerta.tipo,
+                    alerta.estado, alerta.prioridad
+                ].forEach(valor => {
+                    fila.insertCell().textContent = valor ?? '—';
+                });
+
+                const boton = document.createElement('button');
+                boton.type = 'button';
+                boton.textContent = 'Ver detalle';
+                boton.onclick = () => {
+                    mostrarSeccionMonitoreo('general');
+                    cargarDetalle(alerta.id_alerta);
+                };
+
+                fila.insertCell().appendChild(boton);
+            });
+        }
+
+        let alertasReporteMonitoreo = [];
+        let reporteMonitoreoActual = null;
+
+        function generarReporteMonitoreo() {
+            const desde = document.getElementById('reporteDesde').value;
+            const hasta = document.getElementById('reporteHasta').value;
+            const mensaje = document.getElementById('periodoReporteMonitoreo');
+
+            if (desde && hasta && desde > hasta) {
+                mensaje.textContent = 'La fecha inicial debe ser anterior a la final.';
+                return;
+            }
+
+            const inicio = desde ? new Date(desde + 'T00:00:00') : null;
+            const fin = hasta ? new Date(hasta + 'T23:59:59') : null;
+
+            const alertas = alertasReporteMonitoreo.filter(alerta => {
+                const fecha = alerta.fecha_hora ?
+                    new Date(alerta.fecha_hora) :
+                    null;
+
+                if ((inicio || fin) && (!fecha || Number.isNaN(fecha.getTime()))) {
+                    return false;
+                }
+
+                return (!inicio || fecha >= inicio) && (!fin || fecha <= fin);
+            });
+
+            const estados = {};
+            const tipos = {};
+
+            alertas.forEach(alerta => {
+                const estado = alerta.estado || 'SIN ESTADO';
+                const tipo = alerta.tipo || 'Sin tipo';
+
+                estados[estado] = (estados[estado] || 0) + 1;
+                tipos[tipo] = (tipos[tipo] || 0) + 1;
+            });
+
+            const resumen = document.getElementById('resumenReporteMonitoreo');
+            resumen.replaceChildren();
+
+            [
+                ['Total de alertas', alertas.length], ...Object.entries(estados)
+            ]
+            .forEach(([nombre, cantidad]) => {
+                const tarjeta = document.createElement('div');
+                tarjeta.className = 'indicador';
+
+                const titulo = document.createElement('div');
+                titulo.className = 'indicador-label';
+                titulo.textContent = nombre;
+
+                const numero = document.createElement('div');
+                numero.className = 'indicador-numero';
+                numero.textContent = cantidad;
+
+                tarjeta.append(titulo, numero);
+                resumen.appendChild(tarjeta);
+            });
+
+            const tabla = document.getElementById('tablaTiposReporteMonitoreo');
+            tabla.replaceChildren();
+
+            Object.entries(tipos)
+                .sort(([a], [b]) => a.localeCompare(b, 'es'))
+                .forEach(([tipo, cantidad]) => {
+                    const fila = tabla.insertRow();
+                    fila.insertCell().textContent = tipo;
+                    fila.insertCell().textContent = cantidad;
+                });
+
+            if (tabla.rows.length === 0) {
+                const celda = tabla.insertRow().insertCell();
+                celda.colSpan = 2;
+                celda.textContent = 'No hay alertas en este periodo.';
+            }
+
+            reporteMonitoreoActual = {
+                desde: desde || 'Inicio',
+                hasta: hasta || 'Hoy',
+                total: alertas.length,
+                estados,
+                tipos
+            };
+
+            mensaje.textContent =
+                `Periodo: ${reporteMonitoreoActual.desde} a ${reporteMonitoreoActual.hasta}`;
+            document.getElementById('descargarReporteMonitoreo').disabled = false;
+        }
+
+        function exportarReporteMonitoreo() {
+            if (!reporteMonitoreoActual) return;
+
+            const reporte = reporteMonitoreoActual;
+            const filas = [
+                ['Sección', 'Concepto', 'Cantidad'],
+                ['Periodo', 'Desde', reporte.desde],
+                ['Periodo', 'Hasta', reporte.hasta],
+                ['Resumen', 'Total de alertas', reporte.total],
+                ...Object.entries(reporte.estados)
+                .map(([estado, cantidad]) => ['Estado', estado, cantidad]),
+                ...Object.entries(reporte.tipos)
+                .map(([tipo, cantidad]) => ['Tipo', tipo, cantidad])
+            ];
+
+            const csv = '\uFEFF' + filas.map(fila =>
+                fila.map(valor => {
+                    const texto = String(valor ?? '');
+                    const seguro = /^[=+\-@]/.test(texto) ? "'" + texto : texto;
+                    return '"' + seguro.replaceAll('"', '""') + '"';
+                }).join(',')
+            ).join('\r\n');
+
+            const url = URL.createObjectURL(
+                new Blob([csv], {
+                    type: 'text/csv;charset=utf-8'
+                })
+            );
+
+            const enlace = document.createElement('a');
+            enlace.href = url;
+            enlace.download = 'reporte-alerta-ixta.csv';
+            document.body.appendChild(enlace);
+            enlace.click();
+            enlace.remove();
+
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+
+        let paginaAuditoriaMonitoreo = 1;
+
+        async function cargarAuditoriaMonitoreo(pagina = 1) {
+            if (pagina < 1) return;
+
+            const mensaje = document.getElementById('mensajeAuditoria');
+            const desde = document.getElementById('filtroAuditoriaDesde').value;
+            const hasta = document.getElementById('filtroAuditoriaHasta').value;
+            const accion = document.getElementById('filtroAuditoriaAccion').value.trim();
+
+            if (desde && hasta && desde > hasta) {
+                mensaje.textContent = 'La fecha inicial debe ser anterior a la final.';
+                return;
+            }
+
+            const parametros = new URLSearchParams({
+                page: pagina
+            });
+            if (accion) parametros.set('accion', accion);
+            if (desde) parametros.set('desde', desde);
+            if (hasta) parametros.set('hasta', hasta);
+
+            mensaje.textContent = 'Consultando acciones...';
+
+            try {
+                const respuesta = await fetch(
+                    API + '/monitoreo/auditoria?' + parametros.toString(), {
+                        headers: {
+                            'Authorization': 'Bearer ' + tokenMonitoreo,
+                            'Accept': 'application/json'
+                        }
+                    }
+                );
+
+                if (respuesta.status === 401) {
+                    cerrarSesionMonitoreo();
+                    return;
+                }
+
+                const datos = await respuesta.json();
+
+                if (!respuesta.ok) {
+                    mensaje.textContent =
+                        datos.message ?? 'No fue posible consultar la auditoría.';
+                    return;
+                }
+
+                paginaAuditoriaMonitoreo = datos.current_page;
+
+                const tabla = document.getElementById('tablaAuditoriaMonitoreo');
+                tabla.replaceChildren();
+
+                datos.data.forEach(registro => {
+                    const fila = tabla.insertRow();
+                    const fecha = registro.fecha_hora ?
+                        new Date(registro.fecha_hora).toLocaleString('es-MX') :
+                        '—';
+
+                    [
+                        fecha,
+                        registro.nombre_personal || registro.usuario_sistema,
+                        registro.accion,
+                        registro.entidad,
+                        registro.id_entidad,
+                        registro.ip
+                    ].forEach(valor => {
+                        fila.insertCell().textContent = valor ?? '—';
+                    });
+                });
+
+                if (datos.data.length === 0) {
+                    const celda = tabla.insertRow().insertCell();
+                    celda.colSpan = 6;
+                    celda.textContent = 'No se encontraron acciones.';
+                }
+
+                document.getElementById('contadorAuditoria').textContent =
+                    `${datos.total} registros`;
+
+                document.getElementById('paginaAuditoriaTexto').textContent =
+                    `Página ${datos.current_page} de ${datos.last_page}`;
+
+                document.getElementById('auditoriaAnterior').disabled =
+                    datos.current_page <= 1;
+
+                document.getElementById('auditoriaSiguiente').disabled =
+                    datos.current_page >= datos.last_page;
+
+                mensaje.textContent = '';
+            } catch (error) {
+                console.error(error);
+                mensaje.textContent = 'No fue posible conectar con el servidor.';
+            }
+        }
 
         function actualizarIndicadores(
             alertas
@@ -2503,7 +3264,7 @@
             }
 
 
-            alertas.slice(0,15).forEach(
+            alertas.slice(0, 15).forEach(
                 function(alerta) {
 
                     const fila =

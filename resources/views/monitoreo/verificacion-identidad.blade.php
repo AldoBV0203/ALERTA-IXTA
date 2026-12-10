@@ -36,14 +36,21 @@
         const verIdentidad = seccion === 'identidad';
         const verCiudadanos = verListado || verIdentidad;
         const verPolicias = seccion === 'policias';
-        const verGeneral = !verCiudadanos && !verPolicias;
+        const verAlertas = seccion === 'alertas';
+        const verHistorial = seccion === 'historial';
+        const verReportes = seccion === 'reportes';
+        const verAuditoria = seccion === 'auditoria';
+        const verGeneral = seccion === 'general';
 
         document.getElementById('panelGeneralMonitoreo').hidden = !verGeneral;
 
         document.getElementById('panelCiudadanosMonitoreo').hidden = !verCiudadanos;
 
         document.getElementById('panelPoliciasMonitoreo').hidden = !verPolicias;
-
+        document.getElementById('panelAlertasMonitoreo').hidden = !verAlertas;
+        document.getElementById('panelHistorialMonitoreo').hidden = !verHistorial;
+        document.getElementById('panelReportesMonitoreo').hidden = !verReportes;
+        document.getElementById('panelAuditoriaMonitoreo').hidden = !verAuditoria;
         document.getElementById('vistaListadoCiudadanos').hidden = !verListado;
 
         document.getElementById('panelVerificacionIdentidad').hidden = !verIdentidad;
@@ -56,6 +63,18 @@
 
         document.getElementById('menuPolicias')
             .classList.toggle('activa', verPolicias);
+
+        document.getElementById('menuAlertas')
+            .classList.toggle('activa', verAlertas);
+
+        document.getElementById('menuHistorial')
+            .classList.toggle('activa', verHistorial);
+
+        document.getElementById('menuReportes')
+            .classList.toggle('activa', verReportes);
+
+        document.getElementById('menuAuditoria')
+            .classList.toggle('activa', verAuditoria);
 
         const listado = document.getElementById('btnListadoCiudadanos');
         const identidad = document.getElementById('menuVerificacionIdentidad');
@@ -86,6 +105,10 @@
             cargarListadoPoliciasMonitoreo(paginaPoliciasMonitoreo);
         } else {
             detenerConsultasPoliciasMonitoreo();
+        }
+
+        if (verAuditoria) {
+            cargarAuditoriaMonitoreo(1);
         }
 
         if (verGeneral && mapaMonitoreo) {

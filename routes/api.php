@@ -157,6 +157,11 @@ Route::middleware('auth:sanctum')->group(function () {
         'alertas'
     ]);
 
+    Route::get('/monitoreo/auditoria', [
+        MonitoreoController::class,
+        'auditorias'
+    ]);
+
     Route::post('/monitoreo/solicitudes-cancelacion/{id}/rechazar', [
         SolicitudCancelacionController::class,
         'rechazar'
