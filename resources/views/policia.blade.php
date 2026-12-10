@@ -12,7 +12,7 @@
 
     <link
         rel="stylesheet"
-        href="{{ asset('css/alerta.css') }}?v=3">
+        href="{{ asset('css/alerta.css') }}?v=mapa-policia-1">
 
     <link
         rel="stylesheet"
@@ -20,10 +20,22 @@
 
     <style>
         #mapaPolicia {
+            display: none;
             width: 100%;
             height: 350px;
             border-radius: 12px;
             margin: 15px 0;
+        }
+
+        .app-movil.vista-mapa>#mapaPolicia {
+            display: block;
+            height: auto;
+            margin: 0;
+            border-radius: 0;
+        }
+
+        .app-movil:not(.vista-mapa) #asaMapaPolicia {
+            display: none;
         }
 
         .oculto {
@@ -254,7 +266,7 @@
 
     <div class="contenedor contenedor-app-movil">
 
-        <div class="app app-movil">
+        <div class="app app-movil" id="appPolicia">
 
             <header class="app-cabecera">
 
@@ -279,7 +291,16 @@
 
             </header>
 
+            <div id="mapaPolicia" class="mapa-pantalla"></div>
+
             <main class="app-contenido" id="pantallaContenidoPolicia">
+
+                <button
+                    type="button"
+                    class="ficha-mapa-asa"
+                    id="asaMapaPolicia"
+                    aria-label="Desliza para mostrar u ocultar las opciones">
+                </button>
 
                 <div id="loginPolicia">
 
@@ -508,8 +529,6 @@
                         </section>
 
 
-                        <div id="mapaPolicia"></div>
-
                         <button
                             type="button"
                             class="boton boton-secundario"
@@ -663,6 +682,8 @@
         src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js">
     </script>
 
+    <script src="{{ asset('js/ficha-mapa.js') }}"></script>
+
 
     <script>
         const API = '/api';
@@ -673,6 +694,11 @@
             );
 
         let mapaPolicia = null;
+        const ajustarFichaPolicia = configurarFichaMapa(
+            document.getElementById('appPolicia'),
+            document.getElementById('asaMapaPolicia'),
+            () => mapaPolicia
+        );
 
         let marcadorAlerta = null;
 
@@ -754,6 +780,11 @@
 
             const vistaCuenta = document.getElementById(
                 'panelCuentaPolicia'
+            );
+
+            document.getElementById('appPolicia').classList.toggle(
+                'vista-mapa',
+                seccion !== 'cuenta'
             );
 
             // Mostrar únicamente la sección seleccionada.
@@ -986,6 +1017,8 @@
                         'Policía'
                     );
 
+                document.getElementById('appPolicia').classList.add('vista-mapa');
+                ajustarFichaPolicia(55);
 
                 iniciarMapaPolicia();
 
