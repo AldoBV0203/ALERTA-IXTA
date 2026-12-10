@@ -309,12 +309,10 @@ h2 {
 
 /* Cabecera institucional */
 .app-cabecera {
-    background: linear-gradient(
-        135deg,
-        #691C32 0%,
-        #7D2340 55%,
-        #691C32 100%
-    );
+    background: linear-gradient(135deg,
+            #691C32 0%,
+            #7D2340 55%,
+            #691C32 100%);
     min-height: 86px;
     padding: 12px 16px;
 }
@@ -396,4 +394,93 @@ h2 {
     scroll-behavior: smooth;
     scrollbar-width: thin;
     scrollbar-color: #C4C4C4 transparent;
+}
+
+/* Mapa detrás de una ficha deslizable */
+.app-movil.vista-mapa {
+    position: relative;
+}
+
+.app-movil.vista-mapa>.mapa-pantalla {
+    display: block;
+    position: absolute;
+    inset: 86px 0 70px;
+    width: 100%;
+    height: auto;
+    margin: 0;
+    border-radius: 0;
+    z-index: 1;
+}
+
+.app-movil.vista-mapa>.app-contenido {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 70px;
+    height: var(--altura-ficha, 58%);
+    min-height: 64px;
+    max-height: calc(100% - 160px);
+    z-index: 3;
+    padding: 8px 20px 22px;
+    border-radius: 22px 22px 0 0;
+    background: white;
+    box-shadow: 0 -8px 28px rgba(16, 49, 43, .17);
+    overflow-y: auto;
+}
+
+.app-movil.vista-mapa>.app-cabecera,
+.app-movil.vista-mapa>.app-nav-inferior {
+    position: relative;
+    z-index: 4;
+}
+
+.app-movil.vista-mapa>.app-nav-inferior {
+    margin-top: auto;
+}
+
+.ficha-mapa-asa {
+    display: none;
+}
+
+.app-movil.vista-mapa .ficha-mapa-asa {
+    display: flex;
+    position: sticky;
+    top: -8px;
+    z-index: 5;
+    width: 100%;
+    min-height: 36px;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 8px;
+    border: 0;
+    border-radius: 18px;
+    background: white;
+    cursor: ns-resize;
+    touch-action: none;
+}
+
+.ficha-mapa-asa::before {
+    content: '';
+    width: 48px;
+    height: 5px;
+    border-radius: 10px;
+    background: #9c7783;
+}
+
+.app-movil:not(.vista-mapa) > .mapa-pantalla {
+    display: none;
+}
+
+.app-movil.vista-mapa.ficha-colapsada > .app-contenido {
+    height: 42px;
+    min-height: 42px;
+    max-height: 42px;
+    padding: 2px 20px 0;
+    overflow: hidden;
+}
+
+.app-movil.vista-mapa.ficha-colapsada .ficha-mapa-asa {
+    min-height: 36px;
+    margin-bottom: 0;
+    top: 0;
 }

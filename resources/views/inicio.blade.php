@@ -27,6 +27,12 @@
             margin-bottom: 15px;
         }
 
+        .app-movil.vista-mapa>#mapa.mapa-pantalla {
+            height: auto;
+            margin: 0;
+            border-radius: 0;
+        }
+
         .tarjeta-notificacion-sos {
             position: relative;
             padding: 16px;
@@ -817,7 +823,7 @@
 
     <div class="contenedor contenedor-app-movil">
 
-        <div class="app app-movil">
+        <div class="app app-movil vista-mapa" id="appCiudadana">
 
             <!-- Barra superior de la aplicación -->
             <header class="app-cabecera">
@@ -843,8 +849,17 @@
 
             </header>
 
+            <div id="mapa" class="mapa-pantalla" aria-label="Mapa de ubicación"></div>
+
             <!-- Contenido principal de la aplicación -->
             <main class="app-contenido" id="pantallaContenido">
+
+                <button
+                    type="button"
+                    class="ficha-mapa-asa"
+                    id="asaMapaCiudadano"
+                    aria-label="Desliza para mostrar u ocultar las opciones">
+                </button>
 
                 <h2 id="saludo">
                     Hola
@@ -916,9 +931,6 @@
                         </button>
                     </div>
                 </section>
-
-                <div id="mapa"></div>
-
 
                 <div class="ubicacion" id="textoUbicacion">
                     📍 Obteniendo ubicación...
@@ -1399,6 +1411,7 @@
     </script>
 
     <script src="{{ asset('js/vendor/qrcodejs/qrcode.min.js') }}"></script>
+    <script src="{{ asset('js/ficha-mapa.js') }}"></script>
 
     <script>
         const API = '/api';
@@ -1637,6 +1650,7 @@
         });
 
         let mapa = null;
+        let ajustarFichaCiudadana = null;
 
         let marcadorCiudadano = null;
 
@@ -1707,6 +1721,12 @@
         document.addEventListener(
             'DOMContentLoaded',
             async function() {
+
+                ajustarFichaCiudadana = configurarFichaMapa(
+                    document.getElementById('appCiudadana'),
+                    document.getElementById('asaMapaCiudadano'),
+                    () => mapa
+                );
 
                 iniciarMapa();
                 obtenerUbicacion();
@@ -2432,6 +2452,15 @@
             }
 
             const contenido = document.getElementById('pantallaContenido');
+            const vistaMapa = seccion === 'inicio' || seccion === 'sos';
+
+            document.getElementById('appCiudadana')
+                .classList.toggle('vista-mapa', vistaMapa);
+
+            if (vistaMapa) {
+                ajustarFichaCiudadana?.(seccion === 'sos' ? 72 : 44);
+            }
+
 
             contenido.classList.remove(
                 'modo-cuenta',
