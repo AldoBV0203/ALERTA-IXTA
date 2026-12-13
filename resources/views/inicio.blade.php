@@ -1423,6 +1423,8 @@
         const CLAVE_OMITIR_NOTIFICACIONES_SOS =
             'alerta_ixta_omitir_notificaciones_sos';
 
+        const CLAVE_SEGUIR_SOS = 'alerta_ixta_seguir_sos';
+
         function estadoPermisoNotificacionesSos(mensaje) {
             const estado = document.getElementById('estadoNotificacionesSos');
 
@@ -1656,6 +1658,10 @@
 
         let marcadorPolicia = null;
         let marcadorContactoSos = null;
+        let marcadorPoliciaContactoSos = null;
+        let rutaPoliciaContactoSos = null;
+        let solicitudRutaContactoSos = 0;
+        let claveRutaContactoSos = null;
         let idNotificacionSosActiva = null;
         let intervaloNotificacionSos = null;
         let seguirContactoSos = false;
@@ -2574,10 +2580,15 @@
                 const datos = await respuesta.json();
                 const notificaciones = datos.notificaciones ?? [];
 
-                const pendiente = notificaciones.find(notificacion =>
+                const activas = notificaciones.filter(notificacion =>
                     notificacion.leida_at === null && ['NUEVA', 'EN_CAMINO', 'EN_SITIO'].includes(notificacion.estado)
                 );
 
+                const idSeguida = sessionStorage.getItem(CLAVE_SEGUIR_SOS);
+
+                const pendiente = activas.find(notificacion =>
+                    String(notificacion.id) === idSeguida
+                ) ?? activas[0];
                 if (pendiente && idNotificacionSosActiva === null) {
                     await mostrarNotificacionSos(pendiente.id);
                 }
@@ -2601,6 +2612,10 @@
             seguirContactoSos = true;
 
             navegarCiudadano('inicio');
+
+            if (sessionStorage.getItem(CLAVE_SEGUIR_SOS) === String(id)) {
+                ajustarFichaCiudadana?.(8);
+            }
 
             await actualizarNotificacionSos();
 
@@ -2686,18 +2701,28 @@
                     marcadorContactoSos.setLatLng(punto);
                 }
 
+                actualizarPoliciaContactoSos(datos.policia);
+                actualizarRutaPoliciaContactoSos(punto);
+
                 if (seguirContactoSos) {
-                    mapa.setView(punto, 16);
+                    if (marcadorPoliciaContactoSos) {
+                        mapa.fitBounds(
+                            L.latLngBounds(
+                                punto,
+                                marcadorPoliciaContactoSos.getLatLng()
+                            ), {
+                                padding: [45, 45],
+                                maxZoom: 16
+                            }
+                        );
+                    } else {
+                        mapa.setView(punto, 16);
+                    }
                 }
 
-                if (!['NUEVA', 'EN_CAMINO', 'EN_SITIO']
-                    .includes(datos.estado)) {
-                    clearInterval(intervaloNotificacionSos);
-                    intervaloNotificacionSos = null;
-
-                    document.getElementById('ubicacionNotificacionSos')
-                        .textContent =
-                        'La alerta terminó. El marcador muestra la última ubicación registrada.';
+                if (!['NUEVA', 'EN_CAMINO', 'EN_SITIO'].includes(datos.estado)) {
+                    await cerrarVistaNotificacionSos(true);
+                    return;
                 }
             } catch (error) {
                 if (idNotificacionSosActiva !== id) {
@@ -2710,18 +2735,153 @@
             }
         }
 
+        function actualizarPoliciaContactoSos(policia) {
+            const ubicacion = policia?.ubicacion;
+            const latitud = Number(ubicacion?.latitud);
+            const longitud = Number(ubicacion?.longitud);
+
+            if (
+                ubicacion?.latitud == null ||
+                ubicacion?.longitud == null ||
+                !Number.isFinite(latitud) ||
+                !Number.isFinite(longitud)
+            ) {
+                if (marcadorPoliciaContactoSos) {
+                    mapa.removeLayer(marcadorPoliciaContactoSos);
+                    marcadorPoliciaContactoSos = null;
+                }
+                return;
+            }
+
+            if (!marcadorPoliciaContactoSos) {
+                marcadorPoliciaContactoSos = L.marker(
+                    [latitud, longitud], {
+                        icon: iconoPolicia
+                    }
+                ).addTo(mapa);
+            } else {
+                marcadorPoliciaContactoSos.setLatLng([latitud, longitud]);
+            }
+
+            const nombre = document.createElement('span');
+            nombre.textContent = policia.nombre || 'Policía asignado';
+            marcadorPoliciaContactoSos.bindPopup(nombre);
+        }
+
+        async function actualizarRutaPoliciaContactoSos(puntoContacto) {
+            if (!marcadorPoliciaContactoSos) {
+                solicitudRutaContactoSos++;
+                claveRutaContactoSos = null;
+
+                if (rutaPoliciaContactoSos) {
+                    mapa.removeLayer(rutaPoliciaContactoSos);
+                    rutaPoliciaContactoSos = null;
+                }
+                return;
+            }
+
+            const puntoPolicia = marcadorPoliciaContactoSos.getLatLng();
+            const idNotificacion = idNotificacionSosActiva;
+            const clave = [
+                idNotificacion,
+                puntoPolicia.lat, puntoPolicia.lng,
+                puntoContacto[0], puntoContacto[1]
+            ].join(':');
+
+            if (clave === claveRutaContactoSos) return;
+
+            claveRutaContactoSos = clave;
+            const solicitud = ++solicitudRutaContactoSos;
+
+            if (rutaPoliciaContactoSos) {
+                mapa.removeLayer(rutaPoliciaContactoSos);
+                rutaPoliciaContactoSos = null;
+            }
+
+            try {
+                const url = 'https://router.project-osrm.org/route/v1/driving/' +
+                    puntoPolicia.lng + ',' + puntoPolicia.lat + ';' +
+                    puntoContacto[1] + ',' + puntoContacto[0] +
+                    '?overview=full&geometries=geojson';
+
+                const respuesta = await fetch(url);
+                if (!respuesta.ok) throw new Error('Ruta no disponible');
+
+                const datosRuta = await respuesta.json();
+
+                if (
+                    solicitud !== solicitudRutaContactoSos ||
+                    idNotificacion !== idNotificacionSosActiva ||
+                    !datosRuta.routes?.[0]?.geometry?.coordinates
+                ) return;
+
+                rutaPoliciaContactoSos = L.polyline(
+                    datosRuta.routes[0].geometry.coordinates.map(
+                        coordenada => [coordenada[1], coordenada[0]]
+                    ), {                        
+                        weight: 5
+                    }
+                ).addTo(mapa);
+                marcadorContactoSos.bringToFront();
+            } catch (error) {
+                console.error('No se pudo calcular la ruta del policía:', error);
+            }
+        }
+
         function centrarNotificacionSos() {
             if (!marcadorContactoSos) {
                 return;
             }
 
             seguirContactoSos = true;
-            mapa.setView(marcadorContactoSos.getLatLng(), 16);
+            sessionStorage.setItem(
+                CLAVE_SEGUIR_SOS,
+                String(idNotificacionSosActiva)
+            );
+            ajustarFichaCiudadana?.(8);
+            if (marcadorPoliciaContactoSos) {
+                mapa.fitBounds(
+                    L.latLngBounds(
+                        marcadorContactoSos.getLatLng(),
+                        marcadorPoliciaContactoSos.getLatLng()
+                    ), {
+                        padding: [45, 45],
+                        maxZoom: 16
+                    }
+                );
+            } else {
+                mapa.setView(marcadorContactoSos.getLatLng(), 16);
+            }
         }
 
-        function cerrarVistaNotificacionSos() {
+        async function cerrarVistaNotificacionSos(cierreAutomatico = false) {
+            const id = idNotificacionSosActiva;
+            if (id === null) return;
+
+            try {
+                const respuesta = await fetch(
+                    API + '/notificaciones-sos/' + id + '/leer', {
+                        method: 'PATCH',
+                        headers: {
+                            'Authorization': 'Bearer ' + token,
+                            'Accept': 'application/json'
+                        }
+                    }
+                );
+
+                if (!respuesta.ok) {
+                    throw new Error('No se pudo cerrar la notificación.');
+                }
+            } catch (error) {
+                if (!cierreAutomatico) {
+                    alert('No se pudo cerrar la notificación. Inténtalo de nuevo.');
+                    return;
+                }
+            }
+
             idNotificacionSosActiva = null;
             seguirContactoSos = false;
+            sessionStorage.removeItem(CLAVE_SEGUIR_SOS);
 
             if (intervaloNotificacionSos !== null) {
                 clearInterval(intervaloNotificacionSos);
@@ -2731,6 +2891,19 @@
             if (marcadorContactoSos) {
                 mapa.removeLayer(marcadorContactoSos);
                 marcadorContactoSos = null;
+            }
+
+            solicitudRutaContactoSos++;
+            claveRutaContactoSos = null;
+
+            if (marcadorPoliciaContactoSos) {
+                mapa.removeLayer(marcadorPoliciaContactoSos);
+                marcadorPoliciaContactoSos = null;
+            }
+
+            if (rutaPoliciaContactoSos) {
+                mapa.removeLayer(rutaPoliciaContactoSos);
+                rutaPoliciaContactoSos = null;
             }
 
             document.getElementById('tarjetaNotificacionSos').hidden = true;

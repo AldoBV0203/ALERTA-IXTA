@@ -54,6 +54,11 @@ Route::middleware('auth:sanctum')->group(function () {
         'show',
     ])->whereNumber('id');
 
+    Route::patch('/notificaciones-sos/{id}/leer', [
+        NotificacionSosController::class,
+        'marcarLeida',
+    ])->whereNumber('id');
+
     Route::get('/suscripciones-push/clave-publica', [
         SuscripcionPushController::class,
         'clavePublica',

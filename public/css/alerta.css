@@ -88,7 +88,7 @@ h2 {
     padding: 14px;
     border: none;
     border-radius: 8px;
-    background: #1f528f;
+    background: var(--vino-oscuro);
     color: white;
     text-align: center;
     text-decoration: none;
