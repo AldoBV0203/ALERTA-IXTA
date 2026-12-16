@@ -38,7 +38,8 @@
             padding: 16px;
             padding-right: 56px;
             margin-top: 16px;
-            border: 1px solid #691C32;
+            border: 1px solid #eadce0;
+            outline: none;
             border-radius: 12px;
             background: #fff7f9;
         }
@@ -58,12 +59,12 @@
         }
 
         .invitacion-notificaciones-sos {
-            width: min(360px, calc(100% - 32px));
+            width: min(240px, 62vw);
             max-height: calc(100% - 32px);
-            padding: 20px;
-            border: 1px solid #691C32;
-            border-radius: 14px;
-            background: #fff7f9;
+            padding: 14px;
+            border: 1px solid #eadce0;
+            border-radius: 20px;
+            background: #fffdfa;
             color: #171717;
             box-sizing: border-box;
         }
@@ -75,31 +76,35 @@
         .invitacion-notificaciones-sos h3 {
             margin: 0 0 10px;
             color: #691C32;
+            font-size: 16px;
         }
 
         .invitacion-notificaciones-sos p {
             margin: 8px 0 12px;
+            font-size: 14px;
         }
 
         .acciones-permiso-sos {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0px;
+            margin: 14px -14px -14px;
+            border-top: 1px solid #eadce0;
         }
 
         .acciones-permiso-sos button {
             min-height: 44px;
             padding: 10px 14px;
             border: 0;
-            border-radius: 8px;
-            background: #691C32;
-            color: white;
+            border-radius: 0px;
+            background: transparent;
+            color: #691C32;
             cursor: pointer;
         }
 
         .acciones-permiso-sos button:last-child {
-            background: #eee7e9;
-            color: #691C32;
+            background: #691C32;
+            color: white;
         }
 
         .acciones-notificacion-sos {
@@ -890,14 +895,15 @@
                         Recibe notificaciones SOS
                     </h3>
                     <p>Entérate si un familiar o vecino de tus círculos crea una alerta.</p>
-                    <p id="estadoNotificacionesSos" role="status"></p>
+                    <p id="estadoNotificacionesSos" role="status" hidden></p>
+
 
                     <div class="acciones-permiso-sos">
                         <button type="button" onclick="activarNotificacionesSos()">
-                            Activar notificaciones
+                            Ahora no
                         </button>
                         <button type="button" onclick="omitirNotificacionesSos()">
-                            Ahora no
+                            Activar
                         </button>
                     </div>
                 </dialog>
@@ -1427,8 +1433,11 @@
 
         function estadoPermisoNotificacionesSos(mensaje) {
             const estado = document.getElementById('estadoNotificacionesSos');
+            if (!estado) return;
 
-            if (estado) estado.textContent = mensaje;
+            estado.textContent = mensaje;
+            estado.hidden = !mensaje ||
+                !document.getElementById('invitacionNotificacionesSos')?.open;
         }
 
         function ocultarInvitacionNotificacionesSos() {
@@ -1506,9 +1515,7 @@
             );
 
             ocultarInvitacionNotificacionesSos();
-            estadoPermisoNotificacionesSos(
-                'Notificaciones activadas en este navegador.'
-            );
+            estadoPermisoNotificacionesSos('');
         }
 
         async function activarNotificacionesSos() {
@@ -1522,6 +1529,8 @@
                 return;
             }
 
+            ocultarInvitacionNotificacionesSos();
+
             try {
                 // Se solicita directamente desde el clic en «Activar».
                 const permiso = Notification.permission === 'granted' ?
@@ -1532,13 +1541,14 @@
                     estadoPermisoNotificacionesSos(
                         'Permiso no concedido. Puedes cambiarlo en el navegador.'
                     );
+                    document.getElementById('invitacionNotificacionesSos').showModal();
                     return;
                 }
 
-                estadoPermisoNotificacionesSos('Activando notificaciones...');
                 await registrarSuscripcionNotificacionesSos();
             } catch (error) {
                 console.error(error);
+                document.getElementById('invitacionNotificacionesSos').showModal();
                 estadoPermisoNotificacionesSos(
                     'No se pudieron activar. Inténtalo de nuevo.'
                 );
@@ -2818,7 +2828,7 @@
                 rutaPoliciaContactoSos = L.polyline(
                     datosRuta.routes[0].geometry.coordinates.map(
                         coordenada => [coordenada[1], coordenada[0]]
-                    ), {                        
+                    ), {
                         weight: 5
                     }
                 ).addTo(mapa);

@@ -13,6 +13,10 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Facades\RateLimiter;
+use App\Models\DispositivoOperador;
+use App\Notifications\ConfirmarDispositivo;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\URL;
 
 class PersonalAuthController extends Controller
 {
@@ -201,7 +205,7 @@ class PersonalAuthController extends Controller
                 'tipo_solicitud' => 'POLICIA',
                 'rol' => 'POLICIA',
                 'activo' => true,
-                'disponible' => true,
+                'disponible' => false,
             ]);
         } catch (UniqueConstraintViolationException $error) {
             return response()->json([
@@ -298,7 +302,151 @@ class PersonalAuthController extends Controller
 
         // Al iniciar sesión, se revocan los tokens policiales anteriores.
         if ($operador->rol === 'POLICIA') {
+            $idDispositivo = $request->input('id_dispositivo');
+
+            if (
+                !is_string($idDispositivo)
+                || !preg_match('/^[a-f0-9]{64}$/', $idDispositivo)
+            ) {
+                return response()->json([
+                    'message' => 'No pudimos identificar este navegador. Actualiza la página e intenta de nuevo.',
+                ], 422);
+            }
+
+            $hashDispositivo = hash('sha256', $idDispositivo);
+
+            $resultado = DB::transaction(function () use (
+                $operador,
+                $hashDispositivo
+            ) {
+                $policia = Operador::whereKey($operador->id_operador)
+                    ->lockForUpdate()
+                    ->firstOrFail();
+
+                $activo = DispositivoOperador::where(
+                    'id_operador',
+                    $policia->id_operador
+                )->where('estado', 'ACTIVO')->first();
+
+                if (
+                    $activo
+                    && hash_equals(
+                        $activo->identificador_hash,
+                        $hashDispositivo
+                    )
+                ) {
+                    return ['tipo' => 'AUTORIZADO'];
+                }
+
+                // Primera instalación de una cuenta sin sesiones anteriores.
+                if (!$activo && !$policia->tokens()->exists()) {
+                    DispositivoOperador::updateOrCreate(
+                        [
+                            'id_operador' => $policia->id_operador,
+                            'identificador_hash' => $hashDispositivo,
+                        ],
+                        [
+                            'estado' => 'ACTIVO',
+                            'enlace_hash' => null,
+                            'enlace_expira_at' => null,
+                            'confirmado_at' => now(),
+                        ]
+                    );
+
+                    return ['tipo' => 'AUTORIZADO'];
+                }
+
+                $limite = 'nuevo-dispositivo-policia:' . $policia->id_operador;
+
+                if (RateLimiter::tooManyAttempts($limite, 3)) {
+                    return ['tipo' => 'LIMITE'];
+                }
+
+                $clave = bin2hex(random_bytes(32));
+                $vence = now()->addMinutes(15);
+
+                $pendiente = DispositivoOperador::updateOrCreate(
+                    [
+                        'id_operador' => $policia->id_operador,
+                        'identificador_hash' => $hashDispositivo,
+                    ],
+                    [
+                        'estado' => 'PENDIENTE',
+                        'enlace_hash' => hash('sha256', $clave),
+                        'enlace_expira_at' => $vence,
+                        'confirmado_at' => null,
+                    ]
+                );
+
+                RateLimiter::hit($limite, 600);
+
+                return [
+                    'tipo' => 'PENDIENTE',
+                    'id' => $pendiente->id,
+                    'clave' => $clave,
+                    'vence' => $vence,
+                ];
+            });
+
+            if ($resultado['tipo'] === 'LIMITE') {
+                return response()->json([
+                    'message' => 'Espera unos minutos antes de solicitar otro correo.',
+                ], 429);
+            }
+
+            if ($resultado['tipo'] === 'PENDIENTE') {
+                $parametros = [
+                    'id' => $resultado['id'],
+                    'clave' => $resultado['clave'],
+                ];
+
+                $urlConfirmar = URL::temporarySignedRoute(
+                    'dispositivos.policia.confirmar',
+                    $resultado['vence'],
+                    $parametros
+                );
+
+                $urlRechazar = URL::temporarySignedRoute(
+                    'dispositivos.policia.rechazar',
+                    $resultado['vence'],
+                    $parametros
+                );
+
+                try {
+                    $operador->notify(
+                        new ConfirmarDispositivo($urlConfirmar, $urlRechazar)
+                    );
+                } catch (\Throwable $error) {
+                    report($error);
+
+                    return response()->json([
+                        'message' => 'No pudimos enviar el correo. Intenta más tarde.',
+                    ], 503);
+                }
+
+                return response()->json([
+                    'message' => 'Te enviamos un correo para confirmar este dispositivo.',
+                    'requiere_confirmacion_dispositivo' => true,
+                ], 202);
+            }
+
+            // Solo una entrada autorizada reemplaza la sesión policial anterior.
             $operador->tokens()->delete();
+            \Illuminate\Support\Facades\DB::table('suscripciones_push_policia')
+                ->where('id_operador', $operador->id_operador)
+                ->delete();
+        }
+
+        if ($operador->rol === 'POLICIA') {
+            $atiendeAlerta = \Illuminate\Support\Facades\DB::table('seguimiento_alerta')
+                ->join('alertas', 'alertas.id_alerta', '=', 'seguimiento_alerta.id_alerta')
+                ->where('seguimiento_alerta.id_operador', $operador->id_operador)
+                ->where('seguimiento_alerta.accion', 'ACEPTO_ALERTA')
+                ->whereIn('alertas.estado', ['EN_CAMINO', 'EN_SITIO'])
+                ->exists();
+
+            $operador->disponible = !$atiendeAlerta;
+            $operador->save();
         }
 
         $token = $operador->createToken(

@@ -12,6 +12,7 @@ use App\Http\Controllers\Api\CiudadanoController;
 use App\Http\Controllers\Api\PoliciaMonitoreoController;
 use App\Http\Controllers\Api\NotificacionSosController;
 use App\Http\Controllers\Api\SuscripcionPushController;
+use App\Http\Controllers\Api\SuscripcionPushPoliciaController;
 
 
 //Rutas públicas
@@ -44,6 +45,11 @@ Route::post('/personal/correo-verificacion/reenviar', [
 
 Route::middleware('auth:sanctum')->group(function () {
 
+    Route::get('/policia/sesion', [
+        PoliciaController::class,
+        'sesion',
+    ]);
+
     Route::get('/notificaciones-sos', [
         NotificacionSosController::class,
         'index',
@@ -75,6 +81,21 @@ Route::middleware('auth:sanctum')->group(function () {
     ]);
 
     Route::post('/suscripciones-push/estado', [SuscripcionPushController::class, 'estado']);
+
+    Route::post('/suscripciones-push-policia', [
+        SuscripcionPushPoliciaController::class,
+        'guardar',
+    ]);
+
+    Route::delete('/suscripciones-push-policia', [
+        SuscripcionPushPoliciaController::class,
+        'eliminar',
+    ]);
+
+    Route::post('/suscripciones-push-policia/estado', [
+        SuscripcionPushPoliciaController::class,
+        'estado',
+    ]);
 
     Route::get('/usuario', [
         AuthController::class,

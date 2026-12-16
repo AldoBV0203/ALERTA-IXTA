@@ -13,6 +13,30 @@ use Illuminate\Support\Facades\Storage;
 
 class PoliciaController extends Controller
 {
+
+    public function sesion(Request $request)
+    {
+        $personal = $request->user();
+
+        if (
+            !$personal instanceof Operador ||
+            !$personal->activo ||
+            $personal->rol !== 'POLICIA'
+        ) {
+            return response()->json([
+                'message' => 'No tienes permiso para realizar esta acción.',
+            ], 403);
+        }
+
+        return response()->json([
+            'personal' => [
+                'id_operador' => $personal->id_operador,
+                'nombre' => $personal->nombre,
+                'rol' => $personal->rol,
+            ],
+        ]);
+    }
+
     // Actualizar la ubicación actual del policía.
     public function actualizarUbicacion(Request $request)
     {

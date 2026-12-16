@@ -14,6 +14,9 @@ use App\Models\Operador;
 use App\Models\SolicitudCancelacion;
 use App\Models\User;
 use App\Jobs\EnviarPushSos;
+use App\Services\TerritorioIxtapaluca;
+use RuntimeException;
+use App\Jobs\EnviarPushPolicia;
 
 class AlertaController extends Controller
 {
@@ -74,6 +77,24 @@ class AlertaController extends Controller
         if (!$tipo) {
             return response()->json([
                 'message' => 'El tipo de alerta seleccionado no es válido.',
+            ], 422);
+        }
+
+        try {
+            $dentroDeIxtapaluca = app(TerritorioIxtapaluca::class)->contiene(
+                (float) $datos['latitud'],
+                (float) $datos['longitud']
+            );
+        } catch (RuntimeException $error) {
+            report($error);
+            return response()->json([
+                'message' => 'No pudimos comprobar la cobertura de ALERTA IXTA. Intenta de nuevo.',
+            ], 503);
+        }
+
+        if (!$dentroDeIxtapaluca) {
+            return response()->json([
+                'message' => 'La ubicación indicada está fuera de los límites de Ixtapaluca.',
             ], 422);
         }
 
@@ -218,6 +239,7 @@ class AlertaController extends Controller
         }
 
         EnviarPushSos::dispatchAfterResponse((int) $alerta->id_alerta);
+        EnviarPushPolicia::dispatchAfterResponse((int) $alerta->id_alerta);
 
         return response()->json([
             'message' => 'Alerta enviada correctamente.',

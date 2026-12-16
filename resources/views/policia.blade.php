@@ -10,6 +10,22 @@
 
     <title>ALERTA IXTA - Policía</title>
 
+    <script>
+        try {
+            if (
+                localStorage.getItem('alerta_ixta_token_policia') ||
+                sessionStorage.getItem('alerta_ixta_token_policia')
+            ) {
+                const estilo = document.createElement('style');
+                estilo.id = 'ocultarLoginPoliciaMientrasRestaura';
+                estilo.textContent = '#loginPolicia { display: none !important; }';
+                document.head.appendChild(estilo);
+            }
+        } catch (error) {
+            // Si el almacenamiento no está disponible, se mostrará el acceso normal.
+        }
+    </script>
+
     <link
         rel="stylesheet"
         href="{{ asset('css/alerta.css') }}?v=mapa-policia-1">
@@ -257,6 +273,69 @@
 
         #loginPolicia .registro-pie-policia a:hover {
             text-decoration: underline;
+        }
+
+        .ventana-notificaciones-policia {
+            width: min(240px, 62vw);
+            max-height: calc(100vh - 36px);
+            padding: 0;
+            border: 1px solid #eadce0;
+            border-radius: 20px;
+            background: #fffdfa;
+            color: #261c20;
+            box-shadow: 0 18px 50px rgba(35, 15, 24, .25);
+        }
+
+        .ventana-notificaciones-policia::backdrop {
+            background: rgba(25, 12, 19, .62);
+        }
+
+        .contenido-ventana-notificaciones {
+            padding: 18px 16px 14px;
+            text-align: center;
+        }
+
+        .contenido-ventana-notificaciones h3 {
+            margin: 0 0 8px;
+            color: #691c32;
+            font-size: 17px;
+            line-height: 1.2;
+        }
+
+        .contenido-ventana-notificaciones p {
+            margin: 0;
+            font-size: 14px;
+            line-height: 1.35;
+        }
+
+        #mensajeNotificacionesPolicia:not(:empty) {
+            margin-top: 12px;
+            color: #235b4e;
+            font-size: 14px;
+        }
+
+        .acciones-ventana-notificaciones {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            border-top: 1px solid #eadce0;
+        }
+
+        .acciones-ventana-notificaciones button {
+            min-height: 44px;
+            padding: 10px;
+            border: 0;
+            background: transparent;
+            color: #691c32;
+            font: inherit;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .acciones-ventana-notificaciones button+button {
+            border-left: 1px solid #eadce0;
+            background: #691c32;
+            color: white;
         }
     </style>
 
@@ -620,6 +699,33 @@
                         </button>
 
                     </div>
+                    <dialog
+                        id="ventanaNotificacionesPolicia"
+                        class="ventana-notificaciones-policia"
+                        aria-labelledby="tituloNotificacionesPolicia"
+                        aria-describedby="descripcionNotificacionesPolicia">
+
+                        <div class="contenido-ventana-notificaciones">
+                            <h3 id="tituloNotificacionesPolicia">
+                                Recibe alertas
+                            </h3>
+
+                            <p id="descripcionNotificacionesPolicia">
+                                Activa las notificaciones para enterarte de nuevas alertas
+                            </p>
+
+                            <p id="mensajeNotificacionesPolicia" role="status"></p>
+                        </div>
+
+                        <div class="acciones-ventana-notificaciones">
+                            <button type="button" onclick="cerrarVentanaNotificacionesPolicia()">
+                                Ahora no
+                            </button>
+                            <button type="button" onclick="activarNotificacionesPolicia()">
+                                Activar
+                            </button>
+                        </div>
+                    </dialog>
 
                 </div>
 
@@ -689,10 +795,170 @@
         const API = '/api';
 
         let tokenPolicia =
-            sessionStorage.getItem(
-                'alerta_ixta_token_policia'
-            );
+            localStorage.getItem('alerta_ixta_token_policia') ??
+            sessionStorage.getItem('alerta_ixta_token_policia');
 
+        function convertirClavePushPolicia(clave) {
+            const base64 = clave.replace(/-/g, '+').replace(/_/g, '/');
+            const relleno = '='.repeat((4 - base64.length % 4) % 4);
+            const binario = atob(base64 + relleno);
+
+            return Uint8Array.from(binario, caracter => caracter.charCodeAt(0));
+        }
+
+        async function activarNotificacionesPolicia() {
+            const mensaje = document.getElementById('mensajeNotificacionesPolicia');
+
+            if (
+                !tokenPolicia ||
+                !window.isSecureContext ||
+                !('serviceWorker' in navigator) ||
+                !('PushManager' in window) ||
+                !('Notification' in window)
+            ) {
+                mensaje.textContent = 'Este navegador no permite activar las notificaciones.';
+                return;
+            }
+
+            const ventana = document.getElementById('ventanaNotificacionesPolicia');
+            if (ventana?.open) ventana.close();
+
+            try {
+                const permiso = Notification.permission === 'granted' ?
+                    'granted' :
+                    await Notification.requestPermission();
+
+                if (permiso !== 'granted') {
+                    mensaje.textContent = 'Permiso de notificaciones no concedido.';
+                    if (ventana && !ventana.open) ventana.showModal();
+                    return;
+                }
+
+                const respuestaClave = await fetch(
+                    API + '/suscripciones-push/clave-publica', {
+                        headers: {
+                            'Authorization': 'Bearer ' + tokenPolicia,
+                            'Accept': 'application/json'
+                        }
+                    }
+                );
+
+                if (!respuestaClave.ok) {
+                    throw new Error('No se pudo obtener la clave pública.');
+                }
+
+                const {
+                    publicKey
+                } = await respuestaClave.json();
+
+                const registro = await navigator.serviceWorker.register(
+                    '/sw-policia.js', {
+                        scope: '/policia'
+                    }
+                );
+
+                await navigator.serviceWorker.ready;
+
+                let suscripcion = await registro.pushManager.getSubscription();
+
+                if (!suscripcion) {
+                    suscripcion = await registro.pushManager.subscribe({
+                        userVisibleOnly: true,
+                        applicationServerKey: convertirClavePushPolicia(publicKey)
+                    });
+                }
+
+                const respuestaRegistro = await fetch(
+                    API + '/suscripciones-push-policia', {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': 'Bearer ' + tokenPolicia,
+                            'Accept': 'application/json',
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(suscripcion.toJSON())
+                    }
+                );
+
+                if (!respuestaRegistro.ok) {
+                    throw new Error('No se pudo guardar la suscripción.');
+                }
+
+                localStorage.setItem(
+                    'alerta_ixta_push_policia_activado_' + idPoliciaNotificaciones,
+                    '1'
+                );
+                mensaje.textContent = '';
+                return true;
+            } catch (error) {
+                console.error('Error al activar notificaciones policiales:', error);
+                mensaje.textContent = 'No se pudieron activar las notificaciones.';
+                if (ventana && !ventana.open) ventana.showModal();
+            }
+        }
+
+        function cerrarVentanaNotificacionesPolicia() {
+            sessionStorage.setItem('alerta_ixta_omitir_push_policia', tokenPolicia);
+            document.getElementById('ventanaNotificacionesPolicia').close();
+        }
+
+        async function mostrarVentanaNotificacionesPolicia() {
+            const ventana = document.getElementById('ventanaNotificacionesPolicia');
+
+            if (!ventana || ventana.open || !tokenPolicia || !idPoliciaNotificaciones) {
+                return;
+            }
+
+            const omitida =
+                sessionStorage.getItem('alerta_ixta_omitir_push_policia') ===
+                tokenPolicia;
+
+            if (omitida) return;
+
+            const activadasEnEsteNavegador =
+                localStorage.getItem(
+                    'alerta_ixta_push_policia_activado_' + idPoliciaNotificaciones
+                ) === '1' &&
+                'Notification' in window &&
+                Notification.permission === 'granted';
+
+            if (activadasEnEsteNavegador && 'serviceWorker' in navigator) {
+                try {
+                    const registro =
+                        await navigator.serviceWorker.getRegistration('/policia');
+
+                    const suscripcion =
+                        await registro?.pushManager.getSubscription();
+
+                    const respuesta = await fetch(
+                        API + '/suscripciones-push-policia/estado', {
+                            method: 'POST',
+                            headers: {
+                                'Authorization': 'Bearer ' + tokenPolicia,
+                                'Accept': 'application/json',
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify({
+                                endpoint: suscripcion?.endpoint ?? null
+                            })
+                        }
+                    );
+
+                    if (respuesta.ok) {
+                        const estado = await respuesta.json();
+
+                        if (estado.registrada) return;
+                        if (await activarNotificacionesPolicia()) return;
+                    }
+                } catch (error) {
+                    console.error('No se pudo comprobar la suscripción policial:', error);
+                }
+            }
+
+            ventana.showModal();
+        }
+
+        let idPoliciaNotificaciones = null;
         let mapaPolicia = null;
         const ajustarFichaPolicia = configurarFichaMapa(
             document.getElementById('appPolicia'),
@@ -866,6 +1132,21 @@
                     return;
                 }
 
+                if ('serviceWorker' in navigator) {
+                    try {
+                        const registro =
+                            await navigator.serviceWorker.getRegistration('/policia');
+                        const suscripcion =
+                            await registro?.pushManager.getSubscription();
+
+                        if (suscripcion) {
+                            await suscripcion.unsubscribe();
+                        }
+                    } catch (error) {
+                        console.error('No se pudo retirar el Push del navegador:', error);
+                    }
+                }
+
                 // Detener el envío automático de ubicación.
                 if (intervaloUbicacion !== null) {
                     clearInterval(intervaloUbicacion);
@@ -876,6 +1157,7 @@
                 sessionStorage.removeItem(
                     'alerta_ixta_token_policia'
                 );
+                localStorage.removeItem('alerta_ixta_token_policia');
 
                 tokenPolicia = null;
 
@@ -890,6 +1172,88 @@
 
             }
         }
+
+        function obtenerIdDispositivoPolicia() {
+            const clave = 'alerta_ixta_id_dispositivo_policia';
+            let id = localStorage.getItem(clave);
+
+            if (!id || !/^[a-f0-9]{64}$/.test(id)) {
+                const bytes = new Uint8Array(32);
+                crypto.getRandomValues(bytes);
+
+                id = Array.from(
+                    bytes,
+                    byte => byte.toString(16).padStart(2, '0')
+                ).join('');
+
+                localStorage.setItem(clave, id);
+            }
+
+            return id;
+        }
+
+        async function abrirPanelPolicia(personal) {
+            idPoliciaNotificaciones = personal.id_operador;
+            document.getElementById('loginPolicia').classList.add('oculto');
+            document.getElementById('panelPolicia').classList.remove('oculto');
+            document.getElementById('navPolicia').style.display = 'flex';
+
+            const nombre = personal.nombre ?? 'Policía';
+            document.getElementById('nombreCuentaPolicia').textContent = nombre;
+            document.getElementById('saludoPolicia').textContent = 'Hola, ' + nombre;
+
+            document.getElementById('appPolicia').classList.add('vista-mapa');
+            ajustarFichaPolicia(55);
+            iniciarMapaPolicia();
+
+            await cargarServicioActual();
+            await cargarAlertas();
+            obtenerUbicacionPolicia();
+            mostrarVentanaNotificacionesPolicia();
+        }
+
+        async function restaurarSesionPolicia() {
+            if (!tokenPolicia) return;
+
+            const mensaje = document.getElementById('mensajeLoginPolicia');
+
+            try {
+                const respuesta = await fetch(API + '/policia/sesion', {
+                    headers: {
+                        'Authorization': 'Bearer ' + tokenPolicia,
+                        'Accept': 'application/json'
+                    },
+                    cache: 'no-store'
+                });
+
+                if (respuesta.status === 401 || respuesta.status === 403) {
+                    localStorage.removeItem('alerta_ixta_token_policia');
+                    sessionStorage.removeItem('alerta_ixta_token_policia');
+                    tokenPolicia = null;
+                    mensaje.textContent = 'Tu sesión terminó. Inicia sesión de nuevo.';
+                    return;
+                }
+
+                if (!respuesta.ok) {
+                    throw new Error('No se pudo comprobar la sesión.');
+                }
+
+                const datos = await respuesta.json();
+
+                localStorage.setItem('alerta_ixta_token_policia', tokenPolicia);
+                sessionStorage.removeItem('alerta_ixta_token_policia');
+
+                await abrirPanelPolicia(datos.personal);
+                mensaje.textContent = '';
+            } catch (error) {
+                mensaje.textContent =
+                    'No pudimos comprobar tu sesión. Revisa la conexión e intenta de nuevo.';
+            } finally {
+                document.getElementById('ocultarLoginPoliciaMientrasRestaura')?.remove();
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', restaurarSesionPolicia);
 
         async function iniciarSesionPolicia() {
 
@@ -929,10 +1293,12 @@
                         body: JSON.stringify(
                             identificador.toLowerCase().startsWith('policia.') ? {
                                 usuario: identificador.toLowerCase(),
-                                password: password
+                                password: password,
+                                id_dispositivo: obtenerIdDispositivoPolicia()
                             } : {
                                 cuip: identificador.toUpperCase(),
-                                password: password
+                                password: password,
+                                id_dispositivo: obtenerIdDispositivoPolicia()
                             }
                         )
                     }
@@ -942,6 +1308,12 @@
                 const datos =
                     await respuesta.json();
 
+                if (respuesta.status === 202 &&
+                    datos.requiere_confirmacion_dispositivo === true) {
+                    mensaje.textContent =
+                        'Te enviamos un correo para autorizar este dispositivo.';
+                    return;
+                }
 
                 if (!respuesta.ok) {
 
@@ -976,57 +1348,12 @@
                 tokenPolicia =
                     datos.token;
 
-
-                sessionStorage.setItem(
+                localStorage.setItem(
                     'alerta_ixta_token_policia',
                     tokenPolicia
                 );
-
-
-                document
-                    .getElementById(
-                        'loginPolicia'
-                    )
-                    .classList
-                    .add('oculto');
-
-
-                document
-                    .getElementById(
-                        'panelPolicia'
-                    )
-                    .classList
-                    .remove('oculto');
-
-                // Mostrar la barra inferior después de iniciar sesión.
-                document.getElementById('navPolicia').style.display = 'flex';
-
-                // Mostrar el nombre del policía en la sección Cuenta.
-                document.getElementById('nombreCuentaPolicia').textContent =
-                    personal.nombre ?? 'Policía';
-
-
-                document
-                    .getElementById(
-                        'saludoPolicia'
-                    )
-                    .textContent =
-                    'Hola, ' +
-                    (
-                        personal.nombre ??
-                        'Policía'
-                    );
-
-                document.getElementById('appPolicia').classList.add('vista-mapa');
-                ajustarFichaPolicia(55);
-
-                iniciarMapaPolicia();
-
-                await cargarServicioActual();
-
-                await cargarAlertas();
-
-                obtenerUbicacionPolicia();
+                sessionStorage.removeItem('alerta_ixta_token_policia');
+                await abrirPanelPolicia(personal);
 
 
             } catch (error) {

@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\RateLimiter;
 use App\Models\DispositivoUsuario;
 use App\Notifications\ConfirmarDispositivo;
 use Illuminate\Support\Facades\URL;
+use App\Models\Operador;
 
 class AuthController extends Controller
 {
@@ -537,10 +538,22 @@ class AuthController extends Controller
 
     public function logout(Request $request)
     {
-        $request
-            ->user()
-            ->currentAccessToken()
-            ?->delete();
+        $cuenta = $request->user();
+
+        if ($cuenta instanceof Operador && $cuenta->rol === 'POLICIA') {
+            DB::transaction(function () use ($cuenta) {
+                $cuenta->disponible = false;
+                $cuenta->save();
+
+                DB::table('suscripciones_push_policia')
+                    ->where('id_operador', $cuenta->id_operador)
+                    ->delete();
+
+                $cuenta->currentAccessToken()?->delete();
+            });
+        } else {
+            $cuenta->currentAccessToken()?->delete();
+        }
 
         return response()->json([
             'message' => 'Sesión cerrada correctamente.',

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\RegistroController;
 use App\Http\Controllers\Api\DispositivoController;
+use App\Http\Controllers\Api\DispositivoOperadorController;
 use Illuminate\Support\Facades\Route;
 
 //inicio de sesio
@@ -49,6 +50,20 @@ Route::get('/dispositivos/{id}/rechazar', [
     ->middleware(['signed', 'throttle:5,1'])
     ->name('dispositivos.rechazar');
 
+Route::get('/dispositivos-policia/{id}/confirmar', [
+    DispositivoOperadorController::class,
+    'confirmar',
+])->whereNumber('id')
+    ->middleware(['signed', 'throttle:5,1'])
+    ->name('dispositivos.policia.confirmar');
+
+Route::get('/dispositivos-policia/{id}/rechazar', [
+    DispositivoOperadorController::class,
+    'rechazar',
+])->whereNumber('id')
+    ->middleware(['signed', 'throttle:5,1'])
+    ->name('dispositivos.policia.rechazar');
+
 //ruta ciudadana para verificar el correo
 Route::get('/verificar-correo/{id}/{hash}', function (int $id, string $hash) {
     $ciudadano = \App\Models\User::findOrFail($id);
@@ -68,7 +83,7 @@ Route::get('/verificar-correo/{id}/{hash}', function (int $id, string $hash) {
 })->middleware(['signed', 'throttle:6,1'])
     ->name('verification.verify');
 
-    //ruta policial para verificar correo
+//ruta policial para verificar correo
 Route::get('/verificar-correo/policia/{id}/{hash}', function (
     int $id,
     string $hash
