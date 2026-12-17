@@ -73,6 +73,7 @@
     <title>ALERTA IXTA - Inicio de sesión</title>
 
     <link rel="stylesheet" href="{{ asset('css/alerta.css') }}?v=4">
+    <link rel="stylesheet" href="{{ asset('css/ver-contrasena.css') }}?v=1">
 </head>
 
 <body>
@@ -147,13 +148,14 @@
                 </div>
 
                 <div class="campo">
-                    <label>Contraseña</label>
+                    <label for="password">Contraseña</label>
 
                     <input
                         type="password"
                         id="password"
                         placeholder="••••••••"
-                        autocomplete="current-password">
+                        autocomplete="current-password"
+                        data-ver-contrasena>
                 </div>
 
                 <button
@@ -202,6 +204,7 @@
 
     </div>
 
+    <script src="{{ asset('js/ver-contrasena.js') }}?v=1"></script>
 
     <script>
         function obtenerIdDispositivo() {

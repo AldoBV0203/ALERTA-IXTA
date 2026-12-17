@@ -13,9 +13,8 @@
         ALERTA IXTA - Registro
     </title>
 
-    <link
-        rel="stylesheet"
-        href="{{ asset('css/alerta.css') }}?v=4">
+    <link rel="stylesheet" href="{{ asset('css/alerta.css') }}?v=4">
+    <link rel="stylesheet" href="{{ asset('css/ver-contrasena.css') }}?v=1">
 
     <style>
         .boton-registro {
@@ -194,9 +193,12 @@
                         </label>
 
                         <input
+                            id="registroPasswordCiudadano"
                             type="password"
                             name="password"
                             placeholder="Mínimo 8 caracteres"
+                            autocomplete="new-password"
+                            data-ver-contrasena
                             required>
 
                         @error('password')
@@ -217,9 +219,12 @@
                         </label>
 
                         <input
+                            id="registroConfirmacionCiudadano"
                             type="password"
                             name="password_confirmation"
                             placeholder="Repite tu contraseña"
+                            autocomplete="new-password"
+                            data-ver-contrasena
                             required>
 
                     </div>
@@ -254,7 +259,7 @@
         </div>
 
     </div>
-
+    <script src="{{ asset('js/ver-contrasena.js') }}?v=1"></script>
 </body>
 
 </html>

@@ -1,0 +1,37 @@
+.campo-contrasena {
+    position: relative;
+}
+
+.campo-contrasena > input {
+    width: 100%;
+    padding-right: 52px;
+}
+
+.campo-contrasena > .boton-ver-contrasena {
+    position: absolute;
+    top: 50%;
+    right: 2px;
+    transform: translateY(-50%);
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: #6F7271;
+    cursor: pointer;
+}
+
+.boton-ver-contrasena svg {
+    display: block;
+}
+
+.boton-ver-contrasena[aria-pressed="true"] .raya-ojo {
+    visibility: visible;
+}
+
+.boton-ver-contrasena:focus-visible {
+    outline: 2px solid #691C32;
+}

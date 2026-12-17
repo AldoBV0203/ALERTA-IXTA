@@ -8,6 +8,7 @@
     <title>ALERTA IXTA - Registro policial</title>
 
     <link rel="stylesheet" href="{{ asset('css/alerta.css') }}?v=4">
+    <link rel="stylesheet" href="{{ asset('css/ver-contrasena.css') }}?v=1">
 
     <style>
         .registro-policial [hidden] {
@@ -326,6 +327,7 @@
                                 autocomplete="new-password"
                                 minlength="8"
                                 maxlength="72"
+                                data-ver-contrasena
                                 required>
                             <small class="registro-ayuda">
                                 Al menos 8 caracteres, con letras y números.
@@ -344,6 +346,7 @@
                                 autocomplete="new-password"
                                 minlength="8"
                                 maxlength="72"
+                                data-ver-contrasena
                                 required>
                             <small
                                 class="error"
@@ -505,6 +508,7 @@
             }
         }
     </script>
+    <script src="{{ asset('js/ver-contrasena.js') }}?v=1"></script>
 </body>
 
 </html>

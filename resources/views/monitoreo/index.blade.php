@@ -1240,6 +1240,8 @@
             }
         }
     </style>
+    <link rel="stylesheet" href="{{ asset('css/ver-contrasena.css') }}?v=1">
+
 </head>
 
 
@@ -1296,7 +1298,8 @@
                     <input
                         type="password"
                         id="passwordMonitoreo"
-                        autocomplete="current-password">
+                        autocomplete="current-password"
+                        data-ver-contrasena>
 
                 </div>
 
@@ -4492,6 +4495,7 @@
 
         }
     </script>
+    <script src="{{ asset('js/ver-contrasena.js') }}?v=1"></script>
 
 </body>
 

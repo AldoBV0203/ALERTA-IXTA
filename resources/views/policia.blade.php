@@ -29,6 +29,7 @@
     <link
         rel="stylesheet"
         href="{{ asset('css/alerta.css') }}?v=mapa-policia-1">
+        <link rel="stylesheet" href="{{ asset('css/ver-contrasena.css') }}?v=1">
 
     <link
         rel="stylesheet"
@@ -418,7 +419,8 @@
                         <input
                             type="password"
                             id="passwordPolicia"
-                            placeholder="Contraseña">
+                            placeholder="Contraseña"
+                            data-ver-contrasena>
 
                     </div>
 
@@ -789,6 +791,7 @@
     </script>
 
     <script src="{{ asset('js/ficha-mapa.js') }}"></script>
+    <script src="{{ asset('js/ver-contrasena.js') }}?v=1"></script>
 
 
     <script>
